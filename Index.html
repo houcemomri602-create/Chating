@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تطبيقي - تسجيل / موقع بسيط</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#0ea5a3; --muted:#94a3b8; --white:#e6eef6;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;direction:rtl;background:linear-gradient(180deg,#071028 0%, #0b1220 100%);color:var(--white)}
+    .container{max-width:980px;margin:18px auto;padding:12px;}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1,h2{margin:8px 0 14px 0}
+    form{display:grid;gap:10px}
+    label{font-size:14px;color:var(--muted)}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:var(--white);outline:none}
+    .row{display:flex;gap:8px}
+    .btn{padding:10px 12px;border-radius:10px;border:none;background:var(--accent);color:#072023;font-weight:600;cursor:pointer}
+    .link{background:transparent;border:none;color:var(--accent);cursor:pointer;text-decoration:underline}
+    .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+    .tab{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .tab.active{background:var(--accent);color:#072023;font-weight:700}
+    .flex{display:flex;gap:12px}
+    .content-area{min-height:320px}
+    .posts{display:flex;flex-direction:column;gap:12px}
+    .post{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .small{font-size:12px;color:var(--muted)}
+    img.post-img{max-width:100%;border-radius:8px;margin-top:8px}
+    /* responsive for mobile */
+    @media (max-width:600px){
+      .container{margin:8px;padding:8px}
+      .row{flex-direction:column}
+    }
+    /* simple game styles */
+    .game-box{display:flex;flex-direction:column;gap:10px;align-items:center}
+    .tic-board{display:grid;grid-template-columns:repeat(3,80px);gap:6px}
+    .cell{width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.03);border-radius:8px;font-size:26px;cursor:pointer}
+    .chat-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+    .msg{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .search-input{width:100%;padding:10px;border-radius:8px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0ea5a3,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#032;box-shadow:0 3px 8px rgba(14,165,163,0.12)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="app">
+      <!-- LOGIN / SIGNUP AREA -->
+      <div id="auth" class="card">
+        <h1>مرحبًا — أنشئ حساب أو سجّل الدخول</h1>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button id="showSignup" class="btn">إنشاء حساب</button>
+          <button id="showLogin" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--white)">تسجيل دخول</button>
+        </div>
+
+        <div id="signupBox" style="display:none">
+          <h2>إنشاء حساب جديد</h2>
+          <form id="signupForm">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="suEmail" required placeholder="example@mail.com" />
+            <label>كلمة المرور</label>
+            <input type="password" id="suPass" required placeholder="كلمة المرور" />
+            <label>الجنس</label>
+            <select id="suGender" required>
+              <option value="">اختر</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+              <option value="آخر">آخر</option>
+            </select>
+            <label>العمر</label>
+            <input type="number" id="suAge" min="5" max="120" required placeholder="مثال: 20" />
+            <div class="row">
+              <button type="submit" class="btn">إنشاء</button>
+              <button type="button" id="clearStorage" class="link">مسح كل البيانات (اختياري)</button>
+            </div>
+            <div id="suMsg" class="small"></div>
+          </form>
+        </div>
+
+        <div id="loginBox">
+          <h2>تسجيل الدخول</h2>
+          <form id="loginForm">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="liEmail" required placeholder="example@mail.com" />
+            <label>كلمة المرور</label>
+            <input type="password" id="liPass" required placeholder="كلمة المرور" />
+            <div class="row">
+              <button type="submit" class="btn">دخول</button>
+              <button type="button" id="goSignup" class="link">ليس لديك حساب؟ أنشئ واحد</button>
+            </div>
+            <div id="liMsg" class="small"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MAIN APP -->
+      <div id="mainApp" style="display:none">
+        <div class="card">
+          <div class="topbar">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="avatar" id="userAvatar">U</div>
+              <div>
+                <div id="userName" style="font-weight:700"></div>
+                <div class="small" id="userInfo"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="logoutBtn" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--white)">تسجيل خروج</button>
+            </div>
+          </div>
+
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="games">الألعاب</button>
+            <button class="tab" data-tab="chat">الدردشة</button>
+            <button class="tab" data-tab="search">بحث</button>
+            <button class="tab" data-tab="post">النشر</button>
+          </div>
+
+          <div class="content-area" id="content">
+            <!-- Games -->
+            <div class="tabContent" id="games">
+              <h2>ألعاب سريعة</h2>
+              <div class="card" style="padding:12px">
+                <div class="game-box">
+                  <h3>لعبة خمن الرقم</h3>
+                  <div class="small">اختر رقمًا من 1 إلى 100</div>
+                  <input id="guessInput" placeholder="أدخل رقم" />
+                  <div class="row">
+                    <button id="guessBtn" class="btn">خمّن</button>
+                    <button id="newGuess" class="link">بدء جديد</button>
+                  </div>
+                  <div id="guessMsg" class="small"></div>
+                </div>
+                <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+                <div class="game-box">
+                  <h3>تيك تاك تو (لعب ضد نفسك)</h3>
+                  <div class="tic-board" id="ticBoard"></div>
+                  <div class="row"><button id="resetTic" class="btn">إعادة</button><div id="ticMsg" class="small"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat -->
+            <div class="tabContent" id="chat" style="display:none">
+              <h2>دردشة محليّة</h2>
+              <div class="card">
+                <div class="chat-list" id="chatList"></div>
+                <div class="row" style="margin-top:10px">
+                  <input id="chatInput" placeholder="اكتب رسالتك..." />
+                  <button id="sendChat" class="btn">إرسال</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search -->
+            <div class="tabContent" id="search" style="display:none">
+              <h2>بحث</h2>
+              <input id="searchField" class="search-input" placeholder="ابحث في المنشورات أو الألعاب..." />
+              <div id="searchResults" style="margin-top:10px" class="small"></div>
+            </div>
+
+            <!-- Post -->
+            <div class="tabContent" id="post" style="display:none">
+              <h2>انشر شيء</h2>
+              <div class="card">
+                <label>نص المنشور</label>
+                <textarea id="postText" rows="3" placeholder="ما الجديد؟"></textarea>
+                <label>صورة (اختياري)</label>
+                <input type="file" id="postImage" accept="image/*" />
+                <div class="row" style="margin-top:8px">
+                  <button id="createPost" class="btn">نشر</button>
+                  <button id="clearPosts" class="link">مسح كل المنشورات</button>
+                </div>
+                <hr />
+                <h3>المنشورات</h3>
+                <div class="posts" id="postsList"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div style="height:40px"></div>
+    </div>
+  </div>
+
+<script>
+/* ---------- Helpers & Storage ---------- */
+const STORAGE_KEYS = {
+  USERS: 'app_users_v1',
+  SESS: 'app_session_v1',
+  POSTS: 'app_posts_v1',
+  CHAT: 'app_chat_v1'
+};
+
+function getJSON(k, fallback){ try{ return JSON.parse(localStorage.getItem(k))||fallback }catch(e){return fallback}}
+function setJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+
+/* ---------- Auth UI ---------- */
+const signupBox = document.getElementById('signupBox');
+const loginBox = document.getElementById('loginBox');
+const showSignup = document.getElementById('showSignup');
+const showLogin = document.getElementById('showLogin');
+const goSignup = document.getElementById('goSignup');
+const clearStorageBtn = document.getElementById('clearStorage');
+
+showSignup.onclick = ()=>{ signupBox.style.display='block'; loginBox.style.display='none' }
+showLogin.onclick = ()=>{ signupBox.style.display='none'; loginBox.style.display='block' }
+goSignup.onclick = ()=>{ signupBox.style.display='block'; loginBox.style.display='none' }
+
+clearStorageBtn.onclick = ()=>{
+  if(confirm('هل تريد مسح كل البيانات المحفوظة محليًا؟ ستفقد الحسابات والمنشورات والدردشة.')){
+    localStorage.clear(); alert('تم المسح'); location.reload();
+  }
+}
+
+/* ---------- Signup / Login Logic ---------- */
+document.getElementById('signupForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const email = document.getElementById('suEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('suPass').value;
+  const gender = document.getElementById('suGender').value;
+  const age = parseInt(document.getElementById('suAge').value,10);
+  const suMsg = document.getElementById('suMsg');
+
+  if(!email || !pass || !gender || !age){ suMsg.textContent = 'اكمل جميع الحقول.'; return; }
+
+  const users = getJSON(STORAGE_KEYS.USERS, []);
+  if(users.some(u=>u.email===email)){ suMsg.textContent = 'هذا البريد مسجّل سابقًا.'; return; }
+
+  // للاستخدام المحلي: نخزن كلمة المرور كما هي (تعليمات: ليس آمنًا للإنتاج)
+  users.push({email,pass,gender,age,display: email.split('@')[0]});
+  setJSON(STORAGE_KEYS.USERS, users);
+  suMsg.textContent = 'تم إنشاء الحساب. يمكنك الآن تسجيل الدخول.';
+  document.getElementById('signupForm').reset();
+  signupBox.style.display='none'; loginBox.style.display='block';
+});
+
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const email = document.getElementById('liEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('liPass').value;
+  const liMsg = document.getElementById('liMsg');
+
+  const users = getJSON(STORAGE_KEYS.USERS, []);
+  const u = users.find(x=>x.email===email && x.pass===pass);
+  if(!u){ liMsg.textContent = 'بيانات غير صحيحة.'; return; }
+
+  // set session
+  setJSON(STORAGE_KEYS.SESS, {email:u.email});
+  liMsg.textContent = '';
+  showMainApp(u);
+});
+
+/* ---------- Main App show/hide ---------- */
+const authDiv = document.getElementById('auth');
+const mainApp = document.getElementById('mainApp');
+
+function showMainApp(user){
+  authDiv.style.display = 'none';
+  mainApp.style.display = 'block';
+  // fill user info
+  document.getElementById('userAvatar').textContent = (user.display||user.email[0]||'U').slice(0,1).toUpperCase();
+  document.getElementById('userName').textContent = user.display || user.email;
+  document.getElementById('userInfo').textContent = `${user.gender} • ${user.age} سنة`;
+  bindTabs();
+  loadPosts();
+  loadChat();
+  initGames();
+}
+
+/* if already logged in */
+(function checkSession(){
+  const sess = getJSON(STORAGE_KEYS.SESS, null);
+  if(sess && sess.email){
+    const users = getJSON(STORAGE_KEYS.USERS, []);
+    const u = users.find(x=>x.email===sess.email);
+    if(u){ showMainApp(u); }
+  }
+})();
+
+/* logout */
+document.getElementById('logoutBtn').onclick = ()=>{
+  localStorage.removeItem(STORAGE_KEYS.SESS);
+  location.reload();
+}
+
+/* ---------- Tabs ---------- */
+function bindTabs(){
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t=> t.onclick = ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const to = t.dataset.tab;
+    document.querySelectorAll('.tabContent').forEach(c=>c.style.display='none');
+    document.getElementById(to).style.display='block';
+  });
+}
+
+/* ---------- Posts (مثل فيسبوك محلي) ---------- */
+document.getElementById('createPost').onclick = async ()=>{
+  const text = document.getElementById('postText').value.trim();
+  const imgInput = document.getElementById('postImage');
+  if(!text && imgInput.files.length===0){ alert('اكتب نصًا أو أضف صورة'); return; }
+
+  let imgData = null;
+  if(imgInput.files.length){
+    imgData = await fileToDataURL(imgInput.files[0]);
+  }
+
+  const posts = getJSON(STORAGE_KEYS.POSTS, []);
+  const sess = getJSON(STORAGE_KEYS.SESS, null);
+  const users = getJSON(STORAGE_KEYS.USERS, []);
+  const me = users.find(u=>u.email===sess.email);
+  posts.unshift({
+    id: Date.now(),
+    author: me.display || me.email,
+    text,
+    img: imgData,
+    time: new Date().toISOString()
+  });
+  setJSON(STORAGE_KEYS.POSTS, posts);
+  document.getElementById('postText').value = '';
+  document.getElementById('postImage').value = '';
+  loadPosts();
+};
+
+document.getElementById('clearPosts').onclick = ()=>{
+  if(confirm('مسح كل المنشورات؟')){ localStorage.removeItem(STORAGE_KEYS.POSTS); loadPosts(); }
+};
+
+function fileToDataURL(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result);
+    r.onerror = ()=>rej();
+    r.readAsDataURL(file);
+  });
+}
+
+function loadPosts(){
+  const list = document.getElementById('postsList');
+  list.innerHTML = '';
+  const posts = getJSON(STORAGE_KEYS.POSTS, []);
+  if(posts.length===0){ list.innerHTML = '<div class="small">لا توجد منشورات بعد.</div>'; return; }
+  posts.forEach(p=>{
+    const node = document.createElement('div'); node.className='post';
+    node.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700">${escapeHtml(p.author)}</div>
+        <div class="small">${(new Date(p.time)).toLocaleString()}</div>
+      </div>
+      <div class="small">${p.id}</div>
+    </div>
+    <div style="margin-top:8px">${escapeHtml(p.text)}</div>
+    ${p.img? `<img class="post-img" src="${p.img}" alt="img">` : '' }
+    `;
+    list.appendChild(node);
+  });
+}
+
+/* ---------- Chat (محلي) ---------- */
+document.getElementById('sendChat').onclick = ()=>{
+  const text = document.getElementById('chatInput').value.trim();
+  if(!text) return;
+  const sess = getJSON(STORAGE_KEYS.SESS, null);
+  const users = getJSON(STORAGE_KEYS.USERS, []);
+  const me = users.find(u=>u.email===sess.email);
+  const chat = getJSON(STORAGE_KEYS.CHAT, []);
+  chat.push({user: me.display||me.email, text, time: new Date().toISOString()});
+  setJSON(STORAGE_KEYS.CHAT, chat);
+  document.getElementById('chatInput').value = '';
+  loadChat();
+};
+
+function loadChat(){
+  const chatList = document.getElementById('chatList');
+  chatList.innerHTML = '';
+  const chat = getJSON(STORAGE_KEYS.CHAT, []);
+  if(chat.length===0){ chatList.innerHTML = '<div class="small">لا توجد رسائل بعد.</div>'; return; }
+  chat.slice(-200).forEach(m=>{
+    const el = document.createElement('div'); el.className='msg';
+    el.innerHTML = `<div style="font-weight:700">${escapeHtml(m.user)}</div><div class="small">${(new Date(m.time)).toLocaleString()}</div><div style="margin-top:6px">${escapeHtml(m.text)}</div>`;
+    chatList.appendChild(el);
+  });
+  // scroll to bottom
+  chatList.scrollTop = chatList.scrollHeight;
+}
+
+/* ---------- Search ---------- */
+document.getElementById('searchField').addEventListener('input', function(){
+  const q = this.value.trim().toLowerCase();
+  const out = document.getElementById('searchResults');
+  if(!q){ out.textContent = ''; return; }
+  const posts = getJSON(STORAGE_KEYS.POSTS, []);
+  const found = posts.filter(p=> (p.text||'').toLowerCase().includes(q) || (p.author||'').toLowerCase().includes(q));
+  out.innerHTML = `المنشورات: ${found.length} نتيجة.`;
+  if(found.length){
+    out.innerHTML += '<div style="margin-top:8px">';
+    found.slice(0,10).forEach(p=>{
+      out.innerHTML += `<div style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.03)"><strong>${escapeHtml(p.author)}</strong><div class="small">${(new Date(p.time)).toLocaleString()}</div><div>${escapeHtml(p.text.substring(0,120))}${p.text.length>120?'...':''}</div></div>`;
+    });
+    out.innerHTML += '</div>';
+  }
+});
+
+/* ---------- Simple Games ---------- */
+let guessTarget = null;
+function initGames(){
+  // Guess number
+  newGuessNumber();
+  document.getElementById('guessBtn').onclick = tryGuess;
+  document.getElementById('newGuess').onclick = newGuessNumber;
+
+  // Tic tac toe
+  initTic();
+}
+
+/* Guess number functions */
+function newGuessNumber(){
+  guessTarget = Math.floor(Math.random()*100)+1;
+  document.getElementById('guessMsg').textContent = 'تم اختيار رقم جديد (1-100).';
+  document.getElementById('guessInput').value = '';
+}
+function tryGuess(){
+  const v = parseInt(document.getElementById('guessInput').value,10);
+  const msg = document.getElementById('guessMsg');
+  if(isNaN(v)){ msg.textContent='ادخل رقمًا صالحًا'; return; }
+  if(v===guessTarget){ msg.textContent = 'ممتاز! خمّنت الرقم الصحيح 🎉'; newGuessNumber(); }
+  else if(v < guessTarget) msg.textContent = 'اعلى قليلاً ↑';
+  else msg.textContent = 'أقل قليلاً ↓';
+}
+
+/* Tic-tac-toe simple (X & O) */
+let ticState = Array(9).fill('');
+let ticTurn = 'X'; // alternate
+function initTic(){
+  const board = document.getElementById('ticBoard');
+  board.innerHTML = '';
+  for(let i=0;i<9;i++){
+    const c = document.createElement('div'); c.className='cell'; c.dataset.i=i; c.textContent = ticState[i];
+    c.onclick = ()=> playCell(i);
+    board.appendChild(c);
+  }
+  document.getElementById('resetTic').onclick = resetTic;
+  displayTicMsg();
+}
+function playCell(i){
+  if(ticState[i]) return;
+  ticState[i] = ticTurn;
+  ticTurn = ticTurn === 'X' ? 'O' : 'X';
+  updateTicUI();
+  const winner = checkTicWinner();
+  if(winner){
+    document.getElementById('ticMsg').textContent = `انتهت اللعبة — الفائز: ${winner}`;
+    // lock board
+    ticState = ticState.map(x=>x || '');
+  } else if(ticState.every(Boolean)){
+    document.getElementById('ticMsg').textContent = 'تعادل';
+  } else displayTicMsg();
+}
+function updateTicUI(){
+  const cells = document.querySelectorAll('.cell');
+  cells.forEach(c=>{ c.textContent = ticState[c.dataset.i]; });
+}
+function resetTic(){
+  ticState = Array(9).fill('');
+  ticTurn = 'X';
+  initTic();
+  document.getElementById('ticMsg').textContent = '';
+}
+function displayTicMsg(){ document.getElementById('ticMsg').textContent = `حان دور: ${ticTurn}`; }
+function checkTicWinner(){
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const w of wins){
+    const [a,b,c] = w;
+    if(ticState[a] && ticState[a]===ticState[b] && ticState[a]===ticState[c]) return ticState[a];
+  }
+  return null;
+}
+
+/* ---------- Utilities ---------- */
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/[&<>"']/g,function(s){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s] });
+}
+
+/* ---------- Small UX: show signup by default ---------- */
+signupBox.style.display='none';
+loginBox.style.display='block';
+</script>
+
+</body>
+</html>
